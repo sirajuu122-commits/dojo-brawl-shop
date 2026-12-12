@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DOJO BRAWL</title>
+<style>
+:root{--cyan:#36f5ff;--pink:#ff3f9b;--bg:#080b18}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#20234b,#080b18 65%);color:#fff;font-family:system-ui,Arial;min-height:100vh;display:flex;justify-content:center;align-items:center;overflow:hidden}.game{width:min(100vw,960px);padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.logo{font-weight:1000;letter-spacing:2px;font-size:clamp(20px,4vw,32px);color:var(--cyan);text-shadow:0 0 16px #36f5ff88}.tag{color:#aeb6d6;font-size:11px;letter-spacing:2px}.arena{position:relative;border:2px solid #454b80;border-radius:16px;overflow:hidden;box-shadow:0 18px 38px #000a,0 0 30px #36f5ff33;background:#11172c;transform:perspective(1100px) rotateX(2deg);transform-style:preserve-3d}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.fighter{text-align:center;font-size:12px;font-weight:800;letter-spacing:1px}.bar{height:13px;background:#292d49;border:1px solid #737aa8;border-radius:20px;overflow:hidden;margin-top:5px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#24e6bc,#8cffb3);transition:width .15s}.enemy .fill{background:linear-gradient(90deg,#ffae45,#ff3f9b)}.round{font-size:12px;color:#ffe27a;font-weight:900;text-align:center;white-space:nowrap}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;touch-action:none}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,43px);gap:5px}.actions{display:grid;grid-template-columns:repeat(2,minmax(64px,92px));gap:8px}.ctrl{border:1px solid #6b75a9;border-radius:12px;background:linear-gradient(145deg,#252c50,#11162c);color:#fff;font-weight:900;box-shadow:0 6px 0 #090d1d,0 10px 18px #0008,inset 0 1px 0 #ffffff33;transform:translateZ(8px);touch-action:none;user-select:none}.ctrl:active,.ctrl.down{transform:translateY(3px);box-shadow:0 1px 0 #090d1d;background:#39436e}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.actions button{height:47px;font-size:12px}.punch{border-color:#ff6ab0}.special{border-color:#36f5ff;color:var(--cyan)}.hint{text-align:center;color:#aab1d2;font-size:11px;margin-top:8px}.overlay{position:absolute;inset:0;background:#080b18d9;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}.overlay h1{font-size:clamp(26px,6vw,52px);margin:0;color:var(--cyan);text-shadow:0 0 20px #36f5ff88}.overlay p{color:#d6daf0;max-width:440px}.start{padding:13px 28px;border:0;border-radius:12px;background:linear-gradient(90deg,#20d9e8,#8b5cff);color:#06101b;font-weight:1000;font-size:16px;letter-spacing:1px}.hidden{display:none}@media(min-width:700px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px)}.actions button{height:52px}}
+
+.top-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.currency{font-weight:1000;color:#ffe27a;background:#242746;border:1px solid #8c7840;border-radius:10px;padding:8px 11px;white-space:nowrap}
+.shop-open,.shop-close{border:1px solid #39e9f2;border-radius:10px;background:linear-gradient(145deg,#263b61,#111a32);color:#fff;font-weight:900;padding:9px 12px;cursor:pointer}
+.shop-open{box-shadow:0 0 14px #36f5ff33}
+.shop-overlay{position:fixed;inset:0;z-index:20;background:#050817eF;display:flex;align-items:center;justify-content:center;padding:14px}
+.shop-panel{width:min(100%,560px);max-height:min(88vh,720px);overflow:auto;background:linear-gradient(145deg,#1c2343,#0b1023);border:1px solid #5364a0;border-radius:18px;padding:18px;box-shadow:0 20px 70px #000c,0 0 28px #36f5ff22}
+.shop-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.shop-heading h2{margin:0;color:var(--cyan);letter-spacing:1px}
+.shop-heading p,.shop-note{color:#aeb6d6;font-size:12px;margin:6px 0 12px}
+.shop-close{font-size:18px;padding:5px 10px}
+.shop-balance{padding:10px;border-radius:10px;background:#292b48;color:#ffe27a;margin:10px 0 14px}
+.weapon-list{display:grid;gap:10px}
+.weapon-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#111a33;border:1px solid #3d4b78;border-radius:12px;padding:12px}
+.weapon-card h3{margin:0 0 4px;font-size:15px;color:#fff}
+.weapon-card p{margin:0;color:#aeb6d6;font-size:12px}
+.weapon-card .weapon-price{color:#ffe27a;font-weight:900;margin-top:5px}
+.weapon-action{border:0;border-radius:9px;padding:9px 11px;background:linear-gradient(90deg,#20d9e8,#8b5cff);color:#07101d;font-weight:1000;min-width:90px;cursor:pointer}
+.weapon-action:disabled{background:#414969;color:#aeb6d6;cursor:default}
+.shop-note{margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:520px){.game{padding:8px}.top{align-items:flex-start}.top-right{gap:5px}.currency,.shop-open{padding:7px 8px;font-size:11px}.tag{font-size:9px}.weapon-card{grid-template-columns:1fr auto}.shop-panel{padding:13px}}
+
+</style>
+</head>
+<body>
+<main class="game">
+<div class="top"><div><div class="logo">🥷 DOJO BRAWL</div><div class="tag">ARCADE DUEL • PLAYER VS BOT</div></div><div class="top-right"><div class="currency">🪙 <span id="coins">0</span></div><button class="shop-open" id="shopOpen">🛒 SHOP</button><div class="tag">ROUND <span id="roundTop">1</span></div></div></div>
+<div class="hud"><div class="fighter">YOU<div class="bar"><div id="playerBar" class="fill"></div></div></div><div class="round" id="score">KOs: 0</div><div class="fighter enemy">RIVAL<div class="bar"><div id="enemyBar" class="fill"></div></div></div></div>
+<div class="arena"><canvas id="c" width="960" height="540"></canvas><div class="overlay" id="overlay"><h1 id="ovTitle">READY TO FIGHT?</h1><p id="ovText">Enter the neon arena! Move, jump, punch, kick, block and unleash your special move. This is a playful, non-graphic arcade battle.</p><button class="start" id="start">START FIGHT</button></div></div>
+<div class="controls"><div class="pad"><button class="ctrl up" data-key="up">▲</button><button class="ctrl left" data-key="left">◀</button><button class="ctrl down" data-key="down">▼</button><button class="ctrl right" data-key="right">▶</button></div><div class="actions"><button class="ctrl punch" data-key="punch">👊 PUNCH</button><button class="ctrl" data-key="kick">🦵 KICK</button><button class="ctrl" data-key="block">🛡 BLOCK</button><button class="ctrl special" data-key="special">⚡ SPECIAL</button></div></div>
+<div class="hint">Keyboard: A / D move • W jump • J punch • K kick • L block • I special</div>
+<div class="shop-overlay hidden" id="shopOverlay">
+  <section class="shop-panel">
+    <div class="shop-heading"><div><h2>⚒️ DOJO SHOP</h2><p>Spend coins to unlock stronger weapons.</p></div><button class="shop-close" id="shopClose" aria-label="Close shop">✕</button></div>
+    <div class="shop-balance">YOUR COINS: 🪙 <strong id="shopCoins">0</strong></div>
+    <div class="weapon-list" id="weaponList"></div>
+    <p class="shop-note">Weapons increase your attack damage. Your coins and purchases are saved on this device.</p>
+  </section>
+</div>
+</main><script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');const W=960,H=540;
+let keys={},running=false,last=0,player,enemy,round=1,kos=0,particles=[],shake=0;
+const weaponCatalog=[
+  {id:'training',name:'Training Gloves',icon:'🥊',price:0,bonus:0,desc:'Reliable starter gear. No bonus damage.'},
+  {id:'plasma',name:'Plasma Blade',icon:'⚔️',price:100,bonus:4,desc:'+4 attack damage. A bright energy edge.'},
+  {id:'thunder',name:'Thunder Staff',icon:'🔱',price:220,bonus:7,desc:'+7 attack damage. Packs a stronger shock.'},
+  {id:'dragon',name:'Dragon Gauntlets',icon:'🐉',price:400,bonus:11,desc:'+11 attack damage. The strongest dojo weapon.'}
+];
+let coins=Number(localStorage.getItem('dojoBrawlCoins')||0);
+let ownedWeapons=JSON.parse(localStorage.getItem('dojoBrawlOwned')||'["training"]');
+let equippedWeapon=localStorage.getItem('dojoBrawlEquipped')||'training';
+let rewardClaimedForRound=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fighter(x,color,face){return{x,y:390,w:58,h:112,vx:0,vy:0,hp:100,max:100,color,face,onGround:true,attack:0,attackType:'',cool:0,block:false,flash:0}}
+function reset(){player=fighter(250,'#37f4ff',1);enemy=fighter(710,'#ff4d9c',-1);enemy.hp=100;particles=[];updateHud()}
+function updateHud(){document.getElementById('playerBar').style.width=player.hp+'%';document.getElementById('enemyBar').style.width=enemy.hp+'%';document.getElementById('score').textContent='KOs: '+kos;document.getElementById('roundTop').textContent=round;updateWallet()}
+function saveProgress(){localStorage.setItem('dojoBrawlCoins',String(coins));localStorage.setItem('dojoBrawlOwned',JSON.stringify(ownedWeapons));localStorage.setItem('dojoBrawlEquipped',equippedWeapon)}
+function updateWallet(){const c=document.getElementById('coins'),s=document.getElementById('shopCoins');if(c)c.textContent=coins;if(s)s.textContent=coins}
+function weaponBonus(){const w=weaponCatalog.find(item=>item.id===equippedWeapon);return w?w.bonus:0}
+function renderShop(){
+  updateWallet();
+  const list=document.getElementById('weaponList');
+  list.innerHTML='';
+  weaponCatalog.forEach(w=>{
+    const owned=ownedWeapons.includes(w.id),equipped=equippedWeapon===w.id;
+    const card=document.createElement('article');card.className='weapon-card';
+    const info=document.createElement('div');
+    info.innerHTML='<h3>'+w.icon+' '+w.name+'</h3><p>'+w.desc+'</p><div class="weapon-price">'+(w.price===0?'FREE':'🪙 '+w.price)+' • +'+w.bonus+' damage</div>';
+    const btn=document.createElement('button');btn.className='weapon-action';
+    btn.textContent=equipped?'EQUIPPED':owned?'EQUIP':coins>=w.price?'BUY':'NEED COINS';
+    btn.disabled=equipped||(!owned&&coins<w.price);
+    btn.addEventListener('click',()=>{
+      if(owned){equippedWeapon=w.id;saveProgress();renderShop();return}
+      if(coins>=w.price){coins-=w.price;ownedWeapons.push(w.id);equippedWeapon=w.id;saveProgress();renderShop()}
+    });
+    card.append(info,btn);list.appendChild(card);
+  });
+}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.8)*8,life:25,color})}
+function attack(f,type){if(!running||f.cool>0||f.hp<=0)return;f.attack=type==='special'?25:16;f.attackType=type;f.cool=type==='special'?90:30;let target=f===player?enemy:player;let range=type==='special'?190:105;if(Math.abs(target.x-f.x)<range&&Math.abs(target.y-f.y)<100){let blocked=target.block&&((target===player&&keys.block)||(target===enemy&&target.block));let baseDamage=type==='special'?25:type==='kick'?15:10;let dmg=blocked?2:(baseDamage+(f===player?weaponBonus():0));target.hp=clamp(target.hp-dmg,0,100);target.flash=8;target.vx=(f.x<target.x?1:-1)*(blocked?2:8);if(!blocked)target.vy=-3;burst(target.x,target.y-60,blocked?'#aab7ff':f.color,blocked?5:14);shake=blocked?2:5}updateHud()}
+function controls(){let p=player;p.block=!!keys.block;if(keys.left)p.vx-=.75;if(keys.right)p.vx+=.75;if(keys.up&&p.onGround){p.vy=-14;p.onGround=false}if(keys.punch){keys.punch=false;attack(p,'punch')}if(keys.kick){keys.kick=false;attack(p,'kick')}if(keys.special){keys.special=false;attack(p,'special')}}
+function physics(f){f.vx*=.82;f.x=clamp(f.x+f.vx,40,920);f.vy+=.7;f.y+=f.vy;if(f.y>=390){f.y=390;f.vy=0;f.onGround=true}f.cool=Math.max(0,f.cool-1);f.attack=Math.max(0,f.attack-1);f.flash=Math.max(0,f.flash-1)}
+function bot(){if(!running||enemy.hp<=0)return;let d=player.x-enemy.x;enemy.block=Math.abs(d)<115&&Math.random()<.035;if(Math.abs(d)>95)enemy.vx+=Math.sign(d)*.35;else if(enemy.cool===0){attack(enemy,Math.random()<.28?'kick':'punch')}}
+
+function poly(points, fill, stroke=null, lineWidth=1){
+  ctx.beginPath(); points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
+}
+function cube(x,y,z,w,h,d,front,side,top){
+  // Stylised perspective cuboid; coordinates are screen-space with depth offsets.
+  const dx=d*.42, dy=d*.24;
+  poly([[x,y],[x+w,y],[x+w+dx,y-dy],[x+dx,y-dy]],top);
+  poly([[x+w,y],[x+w+dx,y-dy],[x+w+dx,y+h-dy],[x+w,y+h]],side);
+  poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],front);
+}
+function drawFighter(f,isPlayer){
+  const x=f.x, y=f.y, s=1;
+  ctx.save(); ctx.translate(x,y); ctx.scale(f.face,1);
+  ctx.shadowBlur=24; ctx.shadowColor=f.color;
+  const front=f.color, side=isPlayer?'#087f9c':'#9c205d', top=isPlayer?'#a7fbff':'#ffc0df';
+  if(f.flash)ctx.globalAlpha=.6;
+  // Ground shadow
+  ctx.shadowBlur=0; ctx.fillStyle='#02040c88'; ctx.beginPath();ctx.ellipse(0,2,48,12,0,0,Math.PI*2);ctx.fill();
+  // Legs and chunky 3D boots
+  cube(-23,-48,0,19,43,13,front,side,top);
+  cube(5,-48,0,19,43,13,front,side,top);
+  cube(-29,-12,0,29,11,17,'#17213e','#080d20','#56658e');
+  cube(2,-12,30,31,11,17,'#17213e','#080d20','#56658e');
+  // torso, chest plate and belt
+  cube(-30,-112,0,60,65,22,front,side,top);
+  cube(-24,-102,22,48,13,8,'#e8fbff','#7594b6','#ffffff');
+  cube(-19,-78,22,38,18,7,'#111a36','#080d20','#39496d');
+  // neck and 3D helmet/head
+  cube(-11,-124,0,22,15,12,'#d9f8ff','#7190ad','#ffffff');
+  ctx.shadowBlur=18;ctx.shadowColor=f.color;
+  const grad=ctx.createRadialGradient(-8,-148,3,0,-143,27);
+  grad.addColorStop(0,'#ffffff');grad.addColorStop(.22,top);grad.addColorStop(1,side);
+  ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,-146,23,25,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=front;ctx.lineWidth=3;ctx.stroke();
+  // visor
+  poly([[-17,-151],[12,-151],[17,-143],[-12,-143]],'#071426','#8ffaff',2);
+  ctx.fillStyle='#fff';ctx.fillRect(4,-149,5,3);
+  // arms with angular 3D gauntlets
+  cube(-43,-107,0,16,39,15,front,side,top);
+  cube(27,-107,0,16,39,15,front,side,top);
+  let reach=f.attack?(f.attackType==='special'?65:f.attackType==='kick'?22:42):0;
+  cube(28+reach,-91,8,20,17,18,'#eafaff',side,top);
+  if(f.block){
+    ctx.shadowBlur=20;ctx.strokeStyle='#b7d1ff';ctx.lineWidth=7;
+    ctx.beginPath();ctx.ellipse(5,-78,49,55,-.2,-1.2,1.2);ctx.stroke();
+  }
+  // neon armor seams
+  ctx.shadowBlur=12;ctx.shadowColor=f.color;ctx.strokeStyle=top;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-20,-96);ctx.lineTo(-7,-85);ctx.lineTo(18,-96);ctx.stroke();
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#101633');sky.addColorStop(.58,'#25204b');sky.addColorStop(1,'#080b18');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Distant neon skyline with side faces for depth
+  for(let i=0;i<18;i++){
+    let x=i*58-5,h=100+(i*47%150),w=48;
+    poly([[x,300-h],[x+w,300-h],[x+w+13,290-h],[x+13,290-h]],'#34365f');
+    poly([[x+w,300-h],[x+w+13,290-h],[x+w+13,300],[x+w,300]],'#111a3a');
+    ctx.fillStyle=i%2?'#20284e':'#171f40';ctx.fillRect(x,300-h,w,h);
+    ctx.fillStyle=i%2?'#36f5ff':'#ff3f9b';
+    for(let j=0;j<4;j++)ctx.fillRect(x+9+j%2*18,320-h+j*25,5,8);
+  }
+  // 3D arena floor: perspective grid converges toward the horizon
+  poly([[0,390],[960,390],[960,540],[0,540]],'#101a36');
+  const horizon=390;
+  for(let i=0;i<=12;i++){
+    let bx=i*80;
+    ctx.strokeStyle='#263d70';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(480+(bx-480)*.08,horizon);ctx.lineTo(bx,540);ctx.stroke();
+  }
+  for(let j=0;j<7;j++){
+    let yy=horizon+Math.pow((j+1)/7,1.8)*150;
+    ctx.strokeStyle='#26345e';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(960,yy);ctx.stroke();
+  }
+  // Glowing arena edge and centre emblem
+  ctx.strokeStyle='#36f5ff';ctx.shadowBlur=14;ctx.shadowColor='#36f5ff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,391);ctx.lineTo(960,391);ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='#ff3f9b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(480,470,100,25,0,0,Math.PI*2);ctx.stroke();
+  // Floating particles
+  particles.forEach(p=>{ctx.globalAlpha=p.life/25;ctx.fillStyle=p.color;ctx.shadowBlur=10;ctx.shadowColor=p.color;ctx.fillRect(p.x,p.y,5,5);p.x+=p.vx;p.y+=p.vy;p.life--});
+  ctx.globalAlpha=1;ctx.shadowBlur=0;particles=particles.filter(p=>p.life>0);
+  if(player&&enemy){drawFighter(player,true);drawFighter(enemy,false)}
+  ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.shadowBlur=12;ctx.shadowColor='#36f5ff';ctx.fillText('NEON CITY 3D ARENA',480,38);ctx.shadowBlur=0;
+}
+function loop(t){if(!running)return;let dt=Math.min(32,t-last);last=t;controls();bot();physics(player);physics(enemy);if(shake>0)shake--;draw();if(enemy.hp<=0){running=false;kos++;if(!rewardClaimedForRound){coins+=50;rewardClaimedForRound=true;saveProgress()}updateHud();show('ROUND WON! 🏆','Great fight! You earned 50 coins. Visit the shop to buy a weapon, then take on the next rival!','NEXT ROUND')}else if(player.hp<=0){running=false;show('TRY AGAIN!','Your rival won this round. Tap below and give it another go.','RETRY')}else requestAnimationFrame(loop)}
+function show(title,msg,button){document.getElementById('ovTitle').textContent=title;document.getElementById('ovText').textContent=msg;document.getElementById('start').textContent=button;document.getElementById('overlay').classList.remove('hidden')}
+function start(){if(enemy&&enemy.hp<=0){round++;rewardClaimedForRound=false;reset()}else if(player&&player.hp<=0){reset()}else if(!player)reset();document.getElementById('overlay').classList.add('hidden');running=true;last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('start').addEventListener('click',start);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('down')},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('down')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+const map={a:'left',d:'right',w:'up',j:'punch',k:'kick',l:'block',i:'special',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up'};window.addEventListener('keydown',e=>{let k=map[e.key]||map[e.key.toLowerCase()];if(k){e.preventDefault();keys[k]=true}});window.addEventListener('keyup',e=>{let k=map[e.key]||map[e.key.toLowerCase()];if(k)keys[k]=false});reset();draw();
+
+document.getElementById('shopOpen').addEventListener('click',()=>{
+  if(running){return}
+  renderShop();document.getElementById('shopOverlay').classList.remove('hidden');
+});
+document.getElementById('shopClose').addEventListener('click',()=>document.getElementById('shopOverlay').classList.add('hidden'));
+renderShop();
+
+</script>
+</body>
+</html>
